@@ -18,6 +18,15 @@ static UIView *DioAdParentView(void) {
     return UnityGetGLViewController().view;
 }
 
+static UIViewController *DioTopViewController(void) {
+    UIViewController *top = UnityGetGLViewController();
+    while (top.presentedViewController != nil && !top.presentedViewController.isBeingDismissed) {
+        top = top.presentedViewController;
+    }
+
+    return top;
+}
+
 // Payloads travel to C# as JSON so the native surface stays one function per concern
 // instead of a dozen positional parameters.
 typedef void (*DioEventCallback)(int eventType, const char *payloadJson);
@@ -341,7 +350,7 @@ void dioInterstitialShow(const char *placementIdRaw) {
         return;
     }
 
-    [ad showAdFromViewController:UnityGetGLViewController() eventHandler:^(DIOAdEvent event) {
+    [ad showAdFromViewController:DioTopViewController() eventHandler:^(DIOAdEvent event) {
         switch (event) {
             case DIOAdEventOnShown:
                 DioSend(DioBridgeEventInterstitialShown, DioAdPayload(ad, placementId, nil));

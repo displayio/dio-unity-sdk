@@ -7,7 +7,7 @@ Unity plugin for the display.io Direct SDK: interstitial, banner, infeed and in-
 In Unity, open **Window → Package Manager → + → Add package from git URL** and enter:
 
 ```
-https://github.com/displayio/dio-unity-sdk.git#1.0.2
+https://github.com/displayio/dio-unity-sdk.git#1.0.3
 ```
 
 Native dependencies are declared by the package and installed by **External Dependency Manager
@@ -17,12 +17,18 @@ AppLovin MAX and Google Mobile Ads both ship it. If yours does not, add the scop
 own `.unitypackage`.
 
 On Android EDM4U writes `com.brandio.ads:sdk` and the display.io maven repository into the
-gradle templates; on iOS it adds the `DIOSDK/Core` pod to the Podfile. Nothing has to be edited
-by hand.
+gradle templates. On iOS it adds the `DIOSDK` Swift package (`https://github.com/displayio/DIOSDK`)
+to the generated Xcode project; this needs EDM4U **1.2.189 or newer** with **Swift Package Manager
+Integration** on (the default). An older EDM4U falls back to the `DIOSDK` pod, which stays on
+iOS SDK 4.8.2 because DIOSDK is no longer published to CocoaPods. Nothing has to be edited by
+hand.
+
+Both platforms include Meta Audience Network for Meta mediation.
 
 ## Requirements
 
 - Unity 2021.3 or newer
+- External Dependency Manager for Unity 1.2.189 or newer for iOS SDK 4.8.4 (older versions get 4.8.2)
 - Android and iOS; there is no editor playback, ads only run on a device
 
 ## Initialize

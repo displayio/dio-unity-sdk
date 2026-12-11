@@ -27,6 +27,7 @@ namespace DisplayIO.Ads.Internal
         private AndroidJavaObject container;
         private AndroidJavaObject ad;
         private AndroidJavaObject wrapper;
+        private EventListenerProxy events;
         private bool loading;
 
         /// <summary>
@@ -228,11 +229,29 @@ namespace DisplayIO.Ads.Internal
         {
             Hide();
 
+            lock (gate)
+            {
+                if (events != null)
+                {
+                    events.Detached = true;
+                    events = null;
+                }
+            }
+
             AndroidJavaObject activity = DioAndroidBridge.GetActivity();
             activity.Call("runOnUiThread", new AndroidJavaRunnable(() =>
             {
                 lock (gate)
                 {
+                    try
+                    {
+                        ad?.Call("close");
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning($"[DioAds] Close failed: {e.Message}");
+                    }
+
                     Release(ref container);
                     Release(ref ad);
                     Release(ref placement);
@@ -346,16 +365,19 @@ namespace DisplayIO.Ads.Internal
             {
                 AndroidJavaObject placement;
 
+                var events = new EventListenerProxy(owner);
+
                 lock (owner.gate)
                 {
                     owner.loading = false;
                     owner.ad = receivedAd;
+                    owner.events = events;
                     placement = owner.placement;
                 }
 
                 try
                 {
-                    receivedAd.Call("setEventListener", new EventListenerProxy(owner));
+                    receivedAd.Call("setEventListener", events);
                     string requestId = receivedAd.Call<string>("getRequestId");
                     AndroidJavaObject resolved =
                         placement.Call<AndroidJavaObject>("getContainer", requestId);
@@ -402,6 +424,8 @@ namespace DisplayIO.Ads.Internal
         {
             private readonly DioAndroidInlineAd owner;
 
+            internal volatile bool Detached;
+
             internal EventListenerProxy(DioAndroidInlineAd owner) : base(EventListenerInterface)
             {
                 this.owner = owner;
@@ -409,12 +433,22 @@ namespace DisplayIO.Ads.Internal
 
             public void onShown(AndroidJavaObject shownAd)
             {
+                if (Detached)
+                {
+                    return;
+                }
+
                 DioAdInfo info = owner.Info(shownAd);
                 DioCallbackDispatcher.Post(() => owner.callbacks.Shown(info));
             }
 
             public void onFailedToShow(AndroidJavaObject failedAd, AndroidJavaObject error)
             {
+                if (Detached)
+                {
+                    return;
+                }
+
                 DioAdInfo info = owner.Info(failedAd);
                 var dioError = new DioError(SafeMessage(error));
                 DioCallbackDispatcher.Post(() => owner.callbacks.ShowFailed(info, dioError));
@@ -422,18 +456,33 @@ namespace DisplayIO.Ads.Internal
 
             public void onClicked(AndroidJavaObject clickedAd)
             {
+                if (Detached)
+                {
+                    return;
+                }
+
                 DioAdInfo info = owner.Info(clickedAd);
                 DioCallbackDispatcher.Post(() => owner.callbacks.Clicked(info));
             }
 
             public void onClosed(AndroidJavaObject closedAd)
             {
+                if (Detached)
+                {
+                    return;
+                }
+
                 DioAdInfo info = owner.Info(closedAd);
                 DioCallbackDispatcher.Post(() => owner.callbacks.Closed(info));
             }
 
             public void onAdCompleted(AndroidJavaObject completedAd)
             {
+                if (Detached)
+                {
+                    return;
+                }
+
                 DioAdInfo info = owner.Info(completedAd);
                 DioCallbackDispatcher.Post(() => owner.callbacks.Completed(info));
             }

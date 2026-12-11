@@ -2,20 +2,27 @@
 <!--
   Native dependencies of the display.io Unity plugin, resolved by External Dependency Manager
   for Unity (EDM4U). The Android Resolver writes the maven coordinates into the publisher's
-  gradle files; the iOS Resolver writes the pod into their Podfile.
+  gradle files; the iOS Resolver adds DIOSDK to the Xcode project through Swift Package Manager.
 
-  DIOSDK/Core rather than DIOSDK: the default "Full" subspec pulls FBAudienceNetwork, which a
-  Direct-only integration does not need.
+  The DIOSDK product brings Meta Audience Network (FBAudienceNetwork) for Meta mediation, the
+  same way com.brandio.ads:sdk brings fb-adapter on Android.
+
+  DIOSDK ships through Swift Package Manager only since 4.8.3. The DIOSDK pod (last published
+  as 4.8.2) stays as the fallback for an EDM4U without Swift Package support.
 -->
 <dependencies>
   <androidPackages>
     <repositories>
       <repository>https://maven.display.io/</repository>
     </repositories>
-    <androidPackage spec="com.brandio.ads:sdk:5.8.2"/>
+    <androidPackage spec="com.brandio.ads:sdk:5.8.3"/>
   </androidPackages>
 
+  <remoteSwiftPackage url="https://github.com/displayio/DIOSDK" version="4.8.4" upToNextMajor="true">
+    <swiftPackage name="DIOSDK" replacesPod="DIOSDK" target="All"/>
+  </remoteSwiftPackage>
+
   <iosPods>
-    <iosPod name="DIOSDK/Core" version="4.8.2"/>
+    <iosPod name="DIOSDK" version="4.8.2"/>
   </iosPods>
 </dependencies>
