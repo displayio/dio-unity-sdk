@@ -7,7 +7,7 @@ Unity plugin for the display.io Direct SDK: interstitial, banner, infeed and in-
 In Unity, open **Window → Package Manager → + → Add package from git URL** and enter:
 
 ```
-https://github.com/displayio/dio-unity-sdk.git#1.0.3
+https://github.com/displayio/dio-unity-sdk.git#1.0.4
 ```
 
 Native dependencies are declared by the package and installed by **External Dependency Manager
@@ -28,7 +28,7 @@ Both platforms include Meta Audience Network for Meta mediation.
 ## Requirements
 
 - Unity 2021.3 or newer
-- External Dependency Manager for Unity 1.2.189 or newer for iOS SDK 4.8.4 (older versions get 4.8.2)
+- External Dependency Manager for Unity 1.2.189 or newer for iOS SDK 4.8.5 (older versions get 4.8.2)
 - Android and iOS; there is no editor playback, ads only run on a device
 
 ## Initialize
@@ -56,6 +56,7 @@ Interstitials are addressed by placement id; the plugin keeps the loaded ad for 
 DioAds.Interstitial.OnLoaded  += ad => Debug.Log($"ready: {ad.PlacementId}");
 DioAds.Interstitial.OnNoFill  += ad => Debug.Log("no ad available right now");
 DioAds.Interstitial.OnClosed  += ad => ResumeGame();
+DioAds.Interstitial.OnShowFailed += (ad, error) => ResumeGame();
 
 DioAds.Interstitial.Load("PLACEMENT_ID");
 
@@ -67,9 +68,10 @@ if (DioAds.Interstitial.IsReady("PLACEMENT_ID"))
 }
 ```
 
-Pause gameplay **before** `Show` and resume on `OnClosed`. A fullscreen ad suspends the Unity
-player, so `OnShown` and `OnClicked` are delivered in a batch once the ad closes — they are not
-a reliable moment to react to.
+Pause gameplay **before** `Show` and resume on both `OnClosed` and `OnShowFailed`: an ad that
+could not be shown is never closed. A fullscreen ad suspends the Unity player, so `OnShown` and
+`OnClicked` are delivered in a batch once the ad closes — they are not a reliable moment to react
+to.
 
 ## Banner, infeed and in-game audio
 

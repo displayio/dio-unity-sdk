@@ -15,10 +15,10 @@
     <repositories>
       <repository>https://maven.display.io/</repository>
     </repositories>
-    <androidPackage spec="com.brandio.ads:sdk:5.8.3"/>
+    <androidPackage spec="com.brandio.ads:sdk:5.8.4"/>
   </androidPackages>
 
-  <remoteSwiftPackage url="https://github.com/displayio/DIOSDK" version="4.8.4" upToNextMajor="true">
+  <remoteSwiftPackage url="https://github.com/displayio/DIOSDK" version="4.8.5" upToNextMajor="true">
     <swiftPackage name="DIOSDK" replacesPod="DIOSDK" target="All"/>
   </remoteSwiftPackage>
 
